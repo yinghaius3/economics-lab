@@ -23,7 +23,7 @@ const paths={
  M11:'M12 2L21 6Q21 18 12 22Q3 18 3 6ZM8 12L11 15L16 9',
  M12:'M3 6H21M3 12H21M3 18H21M7 4V8M16 10V14M11 16V20'
 }
-export const icon=(id,size=21,fill=false)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]||paths.home}"/></svg>`
+export const icon=(id,size=21,fill=false)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id.replace(/^A/,"M")]||paths.home}"/></svg>`
 export const logo=`<svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#104c41"/><circle cx="22" cy="10" r="3" fill="#ffc165"/><path d="M6 17Q19 18 30 9M6 22Q19 23 30 14M6 27Q19 28 30 19" fill="none" stroke="#fffced" stroke-width="2.4"/></svg>`
 function forest(x,y,n,scale,col,tilt){
  return Array.from({length:n},(_,i)=>{

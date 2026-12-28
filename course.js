@@ -1,6 +1,6 @@
 import M01 from './lessons/M01.js'
-import M03 from './lessons/M03.js'
 import M02 from './lessons/M02.js'
+import M03 from './lessons/M03.js'
 import M04 from './lessons/M04.js'
 import M05 from './lessons/M05.js'
 import M06 from './lessons/M06.js'
@@ -10,4 +10,19 @@ import M09 from './lessons/M09.js'
 import M10 from './lessons/M10.js'
 import M11 from './lessons/M11.js'
 import M12 from './lessons/M12.js'
-export default [M01,M02,M03,M04,M05,M06,M07,M08,M09,M10,M11,M12]
+import A01 from './lessons/A01.js'
+import A02 from './lessons/A02.js'
+import A03 from './lessons/A03.js'
+import A04 from './lessons/A04.js'
+import A05 from './lessons/A05.js'
+import A06 from './lessons/A06.js'
+import A07 from './lessons/A07.js'
+import A08 from './lessons/A08.js'
+import A09 from './lessons/A09.js'
+import A10 from './lessons/A10.js'
+import A11 from './lessons/A11.js'
+import A12 from './lessons/A12.js'
+import {challenges} from './challenges.js'
+const course=[M01,M02,M03,M04,M05,M06,M07,M08,M09,M10,M11,M12,A01,A02,A03,A04,A05,A06,A07,A08,A09,A10,A11,A12]
+for(const c of course)if(c.challenge)challenges[c.id]=c.challenge
+export default course

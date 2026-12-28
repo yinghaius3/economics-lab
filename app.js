@@ -1,3 +1,4 @@
+import {harbor} from './harbor.js'
 import course from './course.js'
 import {concepts,frontier} from './concepts.js'
 import {KEY,chapter,empty,validate,grade} from './store.js'
@@ -66,14 +67,18 @@ function header(page){
 function rows(items){
  return `<div class="rows">${items.map(c=>{
  const s=entry(c)
- return `<a class="row" href="${href(c)}"><span class="tile tone${Number(num(c))%6}">${icon(c.id,27)}</span><span class="rowtxt"><small>第 ${num(c)} 章${s.visits?'　·　'+(s.done?'已完成':'学习中'):''}</small><strong>${c.title}</strong></span>${s.star?icon('star',17,true):''}<span class="ring ${s.done?'full':s.visits?'part':''}" aria-label="${s.done?'已完成':s.visits?'学习中':'未开始'}">${s.done?icon('check',15):''}</span>${icon('more',17)}</a>`
+ return `<a class="row" href="${href(c)}"><span class="tile tone${Number(num(c))%6}">${icon(c.id,27)}</span><span class="rowtxt"><small>${books[c.id[0]][0]} · 第 ${num(c)} 章${s.visits?'　·　'+(s.done?'已完成':'学习中'):''}</small><strong>${c.title}</strong></span>${s.star?icon('star',17,true):''}<span class="ring ${s.done?'full':s.visits?'part':''}" aria-label="${s.done?'已完成':s.visits?'学习中':'未开始'}">${s.done?icon('check',15):''}</span>${icon('more',17)}</a>`
  }).join('')}</div>`
 }
+const books={M:['上册','微观经济学','个人、企业与市场'],A:['下册','宏观经济学','国家、货币与世界']}
 function home(){
- const last=lessons[data.last],c=last&&!entry(last).done?last:course.find(c=>!entry(c).done)||last||course[0],done=finished()
+ const volume=location.hash==='#macro'?'A':location.hash==='#micro'?'M':lessons[data.last]?.id[0]||'M'
+ const items=course.filter(c=>c.id[0]===volume),book=books[volume]
+ const last=items.find(c=>c.id===data.last),c=last&&!entry(last).done?last:items.find(c=>!entry(c).done)||last||items[0],done=items.filter(c=>entry(c).done).length
  const split=c.hook.replace('，','，<wbr>')
- return `<section class="hero">${landscape()}<div class="heroText"><div class="eyebrow"><i></i>${entry(c).visits?'上次学习':'从这里开始'}　/　第 ${num(c)} 章</div><h1>${split}</h1>${link(href(c),(entry(c).visits?'继续学习':'开始学习')+icon('next'))}</div></section>
- <section class="catalog"><div class="between"><div><div class="eyebrow">上册　 /　 个人、企业与市场</div><h2>微观经济学</h2></div><div class="progress"><b>${done}</b> / ${course.length} 章已完成<progress value="${done}" max="${course.length}"></progress></div></div>${rows(course)}</section>`
+ return `<div class="volumes" role="navigation" aria-label="选择分册">${Object.entries(books).map(([k,b])=>`<a href="#${k==='A'?'macro':'micro'}" ${k===volume?'aria-current="page"':''}>${b[0]} · ${b[1]}</a>`).join('')}</div>
+ <section class="hero">${volume==='A'?harbor():landscape()}<div class="heroText"><div class="eyebrow"><i></i>${entry(c).visits?'上次学习':'从这里开始'}　/　第 ${num(c)} 章</div><h1>${split}</h1>${link(href(c),(entry(c).visits?'继续学习':'开始学习')+icon('next'))}</div></section>
+ <section class="catalog"><div class="between"><div><div class="eyebrow">${book[0]}　 /　 ${book[2]}</div><h2>${book[1]}</h2></div><div class="progress"><b>${done}</b> / ${items.length} 章已完成<progress value="${done}" max="${items.length}"></progress></div></div>${rows(items)}</section>`
 }
 const sections=items=>items.map(([h,p])=>`<section class="prose"><h3>${h}</h3><p>${p}</p></section>`).join('')
 function predict(c){
@@ -108,7 +113,7 @@ function compare(c){
  if(!base)return btn('pin','固定当前方案，开始对照','light')
  const {label,items,hint}=c.compare(base,vals(c))
  return `<small>对照方案 · 本页有效</small><p>${label}</p>
- <table><caption>方案对照（元）</caption><thead><tr><th>项目</th><th>对照</th><th>当前</th><th>变化</th></tr></thead><tbody>
+ <table><caption>方案对照（${c.compareUnit||"元"}）</caption><thead><tr><th>项目</th><th>对照</th><th>当前</th><th>变化</th></tr></thead><tbody>
  ${items.map(([k,a,b,d])=>`<tr><th scope="row">${k}</th><td>${a}</td><td>${b}</td><td>${d>0?'+':''}${d}</td></tr>`).join('')}
  </tbody></table><p>${hint}</p><div class="actions">${btn('pin','改用当前方案','text')}${btn('unpin','结束对照','text')}</div>`
 }
@@ -125,10 +130,15 @@ function lesson(c,t){
  if(t===0)body=`<p class="lead">${c.lead}</p><div id="prediction">${predict(c)}</div>${lab(c)}<section class="take"><h3>${c.tag}</h3><p>${c.idea}</p></section>`
  if(t===1)body=`<div class="mission"><small>实验任务</small><p>${c.mission}</p></div>${lab(c)}${sections(c.mechanism)}${sections([['换个场景',c.field]])}<div class="take"><h3>容易踩的坑</h3><p>${c.trap}</p></div>`
  if(t===2)body=sections(c.edges)+`<div class="take"><small>回到开头</small><h3>${c.hook}</h3><p>${c.idea}</p></div>`
+ if(t===2){
+  const refs=course.filter(o=>[c.related,c.also].includes(o.id)||[o.related,o.also].includes(c.id))
+  if(refs.length)body+='<section class="prose"><h3>跨册阅读</h3>'+refs.map(o=>link(href(o,0),o.id+' · '+o.title+icon('next'),'text')).join('')+'</section>'
+  if(c.source)body+='<p class="source"><a target="_blank" rel="noopener noreferrer" href="'+c.source[1]+'">延伸阅读 · '+c.source[0]+' ↗</a>（需联网）</p>'
+ }
  if(t===3)body=quiz(c)
  if(t===4)body=concepts(c)
  return `<article class="lesson"><div class="between topline">${link('#home',icon('back')+'课程目录','text')}${iconBtn('star',s.star?'取消收藏':'收藏章节','star',s.star)}</div>
- <div class="eyebrow">微观经济学　 /　 第 ${num(c)} 章</div><h1>${c.hook}</h1><div class="subtitle">${c.title}　·　假设案例</div>
+ <div class="eyebrow">${books[c.id[0]][1]}　 /　 第 ${num(c)} 章</div><h1>${c.hook}</h1><div class="subtitle">${c.title}　·　假设案例</div>
  <div class="tabs">${sequence.map(i=>`<a href="${href(c,i)}" ${i===t?'aria-current="page"':''}>${tabs[i]}</a>`).join('')}</div>
  <div class="body ${t<2?'withLab':''}">${body}</div>
  ${after!==undefined?`<div class="foot">${pos?link(href(c,before),icon('back')+tabs[before],'text'):''}${link(href(c,after),(t===1?'选读 · ':'')+tabs[after]+icon('next'))}</div>`:''}</article>`
@@ -143,7 +153,7 @@ function quiz(c){
 }
 function summary(c){
  const n=byChapter(c).filter(o=>answer(o)?.ok).length,s=entry(c),next=course[course.indexOf(c)+1]
- return `<div class="summary"><small>章节测验 · 每题最近一次作答</small><h2>${n} / ${c.quiz.length} 题正确</h2><p>${n<c.quiz.length?'答错的题已收入错题本。':'本章全部答对。'}下次复习时间可在复习页查看。</p><div class="actions">${!s.done?btn('finish','标记本章完成 '+icon('check')):link(next?href(next):'#home',next?'下一章 '+icon('next'):'返回目录')}${btn('redo','重新测验','light')}${link('#review','去复习','text')}</div></div>${byChapter(c).map(o=>`<details><summary>${answer(o).ok?'✓':'×'}　${o.q[0]}</summary><p>你的选择为「${o.q[1][answer(o).choice]}」。正确答案为「${o.q[1][o.q[2]]}」。${o.q[3]}</p></details>`).join('')}`
+ return `<div class="summary"><small>章节测验 · 每题最近一次作答</small><h2>${n} / ${c.quiz.length} 题正确</h2><p>${n<c.quiz.length?'答错的题已收入错题本。':'本章全部答对。'}下次复习时间可在复习页查看。</p><div class="actions">${!s.done?btn('finish','标记本章完成 '+icon('check')):link(next?href(next):'#home',next?(c.id==='M12'?'进入下册 ':'下一章 ')+icon('next'):'返回目录')}${btn('redo','重新测验','light')}${link('#review','去复习','text')}</div></div>${byChapter(c).map(o=>`<details><summary>${answer(o).ok?'✓':'×'}　${o.q[0]}</summary><p>你的选择为「${o.q[1][answer(o).choice]}」。正确答案为「${o.q[1][o.q[2]]}」。${o.q[3]}</p></details>`).join('')}`
 }
 function question(){
  const {list,i,pick}=round,o=list[i],[q,opts,right,why]=o.q,revealed=pick!==undefined
@@ -163,7 +173,7 @@ function me(){
  return `<section class="narrow"><div class="eyebrow">MY LAB</div><h1>我的学习</h1><div class="metrics">${[['已完成章节',finished()],['答过的题目',records.length],['累计作答',sum('attempts')],['累计答对',sum('right')]].map(([k,v])=>`<div><strong>${v}</strong><small>${k}</small></div>`).join('')}</div><p>统计包含重练。章节测验答完后，可自行标记完成。</p>
  ${lessons[data.last]?'<h3>上次学习</h3>'+rows([lessons[data.last]]):''}
  <h3>学习数据</h3><p>记录保存在本浏览器和站点。清除浏览数据、更换设备或更换网址前，请导出 JSON 文件。导入将替换当前记录。</p><div class="actions">${btn('export',icon('save')+'导出备份')}${btn('import',icon('upload')+'导入记录','light')}<input type="file" hidden accept=".json,application/json" id="file"></div><p id="importStatus" role="status"></p>
- <h3>安装与离线</h3><p id="offline">${offline()}</p><p>在手机浏览器的分享或菜单中选择“添加到主屏幕”或“安装应用”。离线前请确认上方显示已就绪。安装入口由浏览器提供。</p><small>经济学实验室　·　上册 1.1　·　全课程使用假设案例</small></section>`
+ <h3>安装与离线</h3><p id="offline">${offline()}</p><p>在手机浏览器的分享或菜单中选择“添加到主屏幕”或“安装应用”。离线前请确认上方显示已就绪。安装入口由浏览器提供。</p><small>经济学实验室　·　合订本 2.0　·　全课程使用假设案例</small></section>`
 }
 function offline(){return ready?'离线资源已就绪，可断网学习。':'离线资源尚未就绪。请通过 HTTPS 或 localhost 打开，并保持联网。'}
 let current,tab,prev=''
@@ -181,7 +191,7 @@ function render(reset=false){
   save()
  }
  prev=page
- header(current?'home':page||'home')
+ header(current||page==='micro'||page==='macro'?'home':page||'home')
  document.title=(current?current.title+' · ':'')+'经济学实验室'
  const stars=course.filter(c=>entry(c).star)
  main.innerHTML=(notice?'<p role="alert">'+notice+'</p>':'')+(current?lesson(current,tab):page==='review'?review():page==='star'?`<section class="narrow"><div class="eyebrow">SAVED</div><h1>我的收藏</h1>${stars.length?rows(stars):'<p class="empty">在章节右上角点按书签，即可收藏该章。</p>'+link('#home','浏览课程')}</section>`:page==='me'?me():home())

@@ -145,11 +145,11 @@ const plots={
  M12:()=>chart('同一笔收费，两种市场结果','每车次收费（元）','全城净收益（元）',60,2000,[['竞争',curve(0,60,t=>1875-.75*((90-t)/1.5-50)**2)],['独家',curve(0,60,t=>1875-.75*((90-t)/2.5-50)**2)]],'普通日、每车次损害 15 元。竞争曲线在收费 15 元时达到顶点。独家经营已经限制车次，在图示的非负收费范围内，零收费最好。试着在沙盘里复现下表。',[],[[15,1875,'1875',10,19]])
 }
 export function concepts(c){
- const [lead,...items]=notes[c.id],rows=items.pop().split('\n').map(row=>row.split('|'))
+ const [lead,...items]=c.notes||notes[c.id],rows=items.pop().split('\n').map(row=>row.split('|'))
  const table='<table><caption>对照速查 · 假设案例</caption>'+rows.map((r,i)=>'<tr>'+r.map((v,j)=>i&&j?'<td>'+v+'</td>':'<th scope="'+(i?'row':'col')+'">'+v+'</th>').join('')+'</tr>').join('')+'</table>'
  return '<section class="concepts"><h2>'+lead+'</h2>'+items.map((v,i)=>{
  const [name,explanation]=v.split('|')
- return '<section class="term"><h3>'+name+'</h3><p>'+explanation+'</p></section>'+(i===1?plots[c.id]():'')
+ return '<section class="term"><h3>'+name+'</h3><p>'+explanation+'</p></section>'+(i===1?(c.diagram?c.diagram(chart):plots[c.id]()):'')
  }).join('')+table+'</section>'
 }
 export function frontier(n){

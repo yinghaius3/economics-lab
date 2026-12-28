@@ -191,3 +191,9 @@ html,body{overscroll-behavior-y:contain}
  .concepts table{font-size:14px}
  .concepts td,.concepts th{padding:10px 4px}
 }
+
+.volumes{display:flex;padding:4px;background:#e4ece5;border-radius:15px;margin:0 0 18px;gap:2px}
+.volumes a{display:grid;place-items:center;flex:1;min-height:44px;border-radius:12px;font-size:clamp(13px,3.6vw,16px);font-weight:600;color:#415c54}
+.volumes [aria-current]{background:#155f52;color:white}
+.source{font-size:14px;line-height:1.8}.source a{text-decoration:underline;color:#155f52}
+@media(min-width:760px){.volumes{max-width:480px;margin:0 auto 24px}}
